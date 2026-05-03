@@ -1,0 +1,9 @@
+services:
+  ai-agent-tests:
+    build: .
+    environment:
+      AGENT_ENV: mocked
+      MAX_AGENT_STEPS: 6
+    command: pytest tests --junitxml=reports/all-results.xml
+    volumes:
+      - ./reports:/app/reports

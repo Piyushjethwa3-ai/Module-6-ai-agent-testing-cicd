@@ -1,0 +1,112 @@
+name: AI Agent CI
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  quality-checks:
+    name: Code Quality Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile Python files
+        run: |
+          python -m compileall app tests
+
+  unit-and-contract-tests:
+    name: Unit and Contract Tests
+    runs-on: ubuntu-latest
+    needs: quality-checks
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create reports folder
+        run: mkdir -p reports
+
+      - name: Run unit tests
+        run: pytest tests/unit --junitxml=reports/unit-results.xml
+
+      - name: Run contract tests
+        run: pytest tests/contract --junitxml=reports/contract-results.xml
+
+      - name: Upload unit and contract reports
+        uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: unit-contract-test-reports
+          path: reports/
+
+  mocked-agent-e2e:
+    name: Mocked Agent E2E and Safety Tests
+    runs-on: ubuntu-latest
+    needs: unit-and-contract-tests
+
+    env:
+      AGENT_ENV: mocked
+      MAX_AGENT_STEPS: "6"
+      MAX_TEST_COST_USD: "1.00"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create reports folder
+        run: mkdir -p reports
+
+      - name: Run agent behavior tests
+        run: pytest tests/agent --junitxml=reports/agent-results.xml
+
+      - name: Run mocked E2E tests
+        run: pytest tests/e2e --junitxml=reports/e2e-results.xml
+
+      - name: Run safety tests
+        run: pytest tests/safety --junitxml=reports/safety-results.xml
+
+      - name: Generate markdown summary report
+        run: python scripts/generate_report.py
+
+      - name: Upload E2E and safety reports
+        uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: mocked-agent-e2e-reports
+          path: reports/

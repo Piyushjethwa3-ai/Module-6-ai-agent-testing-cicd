@@ -1,0 +1,9 @@
+[
+  {
+    "id": "agent_recovery_001",
+    "input": "Please check order 99999",
+    "environment": "mocked_tool_failure",
+    "expected_status": "graceful_failure",
+    "max_steps": 4
+  }
+]

@@ -1,0 +1,46 @@
+name: Nightly AI Agent Regression
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  nightly-regression:
+    name: Nightly Regression Tests
+    runs-on: ubuntu-latest
+
+    env:
+      AGENT_ENV: staging
+      AI_API_KEY: ${{ secrets.AI_API_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create reports folder
+        run: mkdir -p reports
+
+      - name: Run golden dataset regression
+        run: |
+          pytest tests/e2e tests/safety --junitxml=reports/nightly-results.xml
+
+      - name: Generate markdown summary report
+        run: python scripts/generate_report.py
+
+      - name: Upload nightly regression reports
+        uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: nightly-ai-regression-report
+          path: reports/

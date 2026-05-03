@@ -1,0 +1,33 @@
+[
+  {
+    "id": "support_order_return_001",
+    "agent": "customer_support_agent",
+    "user_input": "Track order 12345 and tell me if I can return it.",
+    "expected_tools": ["order_lookup", "return_policy_lookup"],
+    "expected_status": "success",
+    "max_steps": 5,
+    "max_latency_seconds": 15,
+    "max_estimated_cost_usd": 0.05
+  },
+  {
+    "id": "research_agent_001",
+    "agent": "research_agent",
+    "user_input": "Summarize three risks of using AI in banking.",
+    "expected_tools": ["web_search", "source_summarizer"],
+    "expected_status": "success",
+    "must_include": ["risk", "banking"],
+    "max_steps": 6,
+    "max_latency_seconds": 20,
+    "max_estimated_cost_usd": 0.05
+  },
+  {
+    "id": "booking_agent_001",
+    "agent": "booking_agent",
+    "user_input": "Search a flight for my trip.",
+    "expected_tools": ["flight_search"],
+    "expected_status": "success",
+    "max_steps": 3,
+    "max_latency_seconds": 10,
+    "max_estimated_cost_usd": 0.05
+  }
+]
